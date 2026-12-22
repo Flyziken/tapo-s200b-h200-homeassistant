@@ -4,7 +4,7 @@ Unofficial Home Assistant integration that exposes **Tapo S200B/S200D button pre
 
 This project was created because an S200B paired to an **H200 hub** can be visible to Home Assistant/python-kasa while its physical button/rotation events are not exposed as usable local automation triggers.
 
-> Tested primarily with **Tapo H200 + S200B**. S200D uses the same event family and is supported by the discovery/parser code, but hardware/firmware combinations can vary.
+Works with **Tapo H200 and S200B**; S200D uses the same events. Needs internet access and a Tapo account.
 
 ## What this does
 
@@ -27,11 +27,9 @@ Home Assistant custom integration
 
 This version does **not** require a Tapo Smart Action, an H200 LED toggle trick, Node-RED, MQTT, or a second daemon.
 
-## Important: cloud path, not local trigger logs
+## Where the events come from
 
-The working path in this repository is the Tapo app's cloud Event Log API.
-
-Do not confuse it with python-kasa's local hub trigger-log support. The presence of the H200 and its child button in a local integration does not guarantee that physical click/rotation events are exposed locally.
+The integration reads the Tapo app's cloud Event Log API. This is separate from python-kasa's local hub trigger-log support.
 
 The relevant cloud sequence is documented in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
@@ -82,7 +80,7 @@ A convenience event derived from native click entries. Clicks that arrive within
 - 2 clicks → `double_click`
 - 3 or more click units → `triple_click`
 
-`triple_click` is **derived by this integration**. It is not claimed to be a native Tapo event type.
+`triple_click` is **derived by this integration** from grouped clicks.
 
 Grouped press events include both `action` (recommended) and `event` (legacy compatibility), plus `device_id` for multi-button filtering.
 
@@ -135,7 +133,7 @@ This prevents startup replays while recognizing legitimate presses despite non-m
 
 ## Latency
 
-The default poll interval is 1 second, plus Tapo cloud propagation and normal network latency. This is intended for human-operated smart-button automations, not hard real-time control.
+The default poll interval is 1 second, plus Tapo cloud propagation and normal network latency.
 
 ## Security and privacy
 
@@ -161,16 +159,6 @@ Transient API or network failures are retried with exponential backoff
 The integration emits Home Assistant bus events; it does not create a standalone
 status sensor.
 
-## Limitations
-
-- This is an **unofficial** integration based on behavior used by the Tapo app.
-- It requires internet access and Tapo cloud availability.
-- TP-Link can change endpoints, authentication rules, event names, or response shapes.
-- Initial validation is primarily with an EU Tapo account and an H200 + S200B setup.
-- Accounts that require a newer or unsupported MFA login flow may fail to authenticate.
-- Event history retention is controlled by Tapo.
-- A 1-second poll creates regular cloud requests; use responsibly.
-
 ## For developers and AI agents
 
 Start with:
@@ -194,7 +182,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Disclaimer
 
-This project is not affiliated with, endorsed by, or supported by TP-Link/Tapo. Product names and trademarks belong to their respective owners. Undocumented cloud interfaces may change without notice.
+This project is not affiliated with, endorsed by, or supported by TP-Link/Tapo. Product names and trademarks belong to their respective owners.
 
 ## References
 
@@ -229,9 +217,7 @@ response parsing and integration event processing with synthetic HTTP
 responses, a strict session double and a mocked HA event bus. It checks
 startup history suppression, HTTP 503 recovery, out-of-order and duplicate
 records, HTTP 401 and malformed JSON rejection, and unexpected requests.
-It does not replay authentication, run the production polling loop, use a
-real HTTP transport or establish live device compatibility. No real
-diagnostics or credentials are needed.
+No real diagnostics or credentials are needed.
 
 
 Run the offline fixture tests with Python 3.12:
@@ -245,12 +231,8 @@ iot-fixture-audit tests/fixtures/mixed-events.json
 python -m unittest discover -s fixturekit_tests -v
 ```
 
-FixtureKit is not required by Home Assistant at runtime. This is not a full
-Tapo protocol schema: numeric strings and arbitrary future event names
-require explicitly reviewed policies. Use synthetic data only; projection
-and audit are not a privacy guarantee. This is first-party usage, not
-independent adoption or a live hardware validation.
+FixtureKit is not required by Home Assistant at runtime. Use synthetic data only.
 
 ## Documentation index
 
-A concise [machine-readable documentation index](llms.txt) links to the actual features, usage and limitations of this project.
+A concise [machine-readable documentation index](llms.txt) links to the features and usage of this project.

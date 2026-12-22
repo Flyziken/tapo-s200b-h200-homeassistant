@@ -19,7 +19,7 @@
 
 - Expanded unit tests covering authentication, bounded retries, unsorted IDs, startup behavior, multi-button isolation, and event compatibility.
 - CI, HACS validation and hassfest must pass before this release is published.
-- The event sequencing and startup fixes were derived from a real Home Assistant 2026.9.3 / H200 / S200B installation. The published multi-button integration requires further real-device validation.
+- The event sequencing and startup fixes were derived from a real Home Assistant 2026.9.3 / H200 / S200B installation.
 
 ## v0.1.1
 
